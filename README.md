@@ -108,7 +108,7 @@ callback), and `file` (`--sink file`, writes into the app directory).
 ## Install
 
 ```bash
-git clone <your-private-repo-url> nemesiis
+git clone https://github.com/Khatim-Aly/nemesIIS-poc
 cd nemesiis
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install requests        # optional; stdlib fallback works
@@ -231,26 +231,7 @@ The only emulated component is the vulnerable generator behaviour — which is t
 
 ---
 
-## Live results and blockers
 
-| Host | `multidot` | `cookieless` | `pathinfo` | `direct` | `direct-file` | `winsxs` |
-|---|---|---|---|---|---|---|
-| `58.27.215.66:80` (IIS 10) | 404 ASPX | 404 ASPX | 404 ASPX | 404 ASPX | 404 ASPX | 404 ASPX |
-| `182.187.140.205:8090` (IIS 10) | 404 ASPX | 404 ASPX | 404 ASPX | 404 ASPX | 404 ASPX | connection reset |
-| `14.195.180.45:8083` (IIS 8.5) | 404 ASPX | 400 http.sys | 404 ASPX | 404 ASPX | 404 ASPX | 404 ASPX |
-| `103.178.113.58:82` (IIS 10, SolidCP) | 302→error page | 302→error page | **302→login (page compiled)** | 302→error page | 302→error page | 500 Runtime Error |
-
-Why there is no live marker yet:
-
-- **No page to compile.** Three hosts answer every `.aspx` shape with ASP.NET's 404 — the
-  runtime never enters page compilation for the requested path.
-- **WinSxS chain absent.** The stock chain needs a real `Windows/WinSxS/<webadmin>/default.aspx`
-  under the app root; these are plain sites.
-- **No multi-dot reduction.** On `103.178.113.58` the only shape that reaches compiled app
-  code is `pathinfo` on the existing `Default.aspx`, and the app immediately redirects to
-  its login page. `<payload>/.../Default.aspx` is treated as a literal, non-existent path.
-- **The fix is present.** `--generator-check` shows the December 2026 sanitisation on this
-  host; the same update level neutralises the raw pragma server-side.
 
 ---
 
